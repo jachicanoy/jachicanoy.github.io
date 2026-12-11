@@ -58,27 +58,39 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* ---------- Tokens: claro (navy-gray-10 / blanco) ---------- */
+/* ---------- Tokens: claro = VS Code "Light Modern" (tema por defecto) ----------
+   Superficies: editor #ffffff · barras laterales #f8f8f8 · bordes #e5e5e5 / #cecece
+   Texto: #1f1f1f / #3b3b3b · números de línea #6e7681 · acento (focus/botón/enlace) #005fb8
+   Sintaxis Light+: tipo #267f99 · función #795e26 · clave JSON #0451a5 · cadena #a31515 · número #098658 */
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #f9fbfc;            /* navy-gray-10 */
-  --bg-elev: #f2f5f7;
+  --bg: #ffffff;
+  --bg-elev: #f8f8f8;
   --surface: #ffffff;
-  --surface-2: #eff2f5;     /* navy-gray-9 */
-  --line: #dfe6eb;          /* navy-gray-8 */
-  --line-soft: #e8edf1;
-  --text: #13242e;
-  --text-2: #42535c;        /* navy-gray-5 */
-  --muted: #5a6872;         /* navy-gray-6 */
-  --accent: #006ba2;
-  --accent-fill: #007dbc;
-  --accent-soft: rgba(0, 125, 188, 0.08);
-  --accent-line: rgba(0, 125, 188, 0.35);
-  --tech: #008a66;
-  --tech-soft: rgba(0, 138, 102, 0.09);
-  --warm: #8f6640;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 18px 36px -26px rgba(19, 36, 46, 0.3);
+  --surface-2: #f8f8f8;
+  --line: #cecece;
+  --line-soft: #e5e5e5;
+  --text: #1f1f1f;
+  --text-2: #3b3b3b;
+  --muted: #6e7681;
+  --accent: #005fb8;
+  --accent-fill: #005fb8;
+  --accent-hover: #0258a8;
+  --accent-soft: rgba(0, 95, 184, 0.08);
+  --accent-line: rgba(0, 95, 184, 0.4);
+  --tech: #267f99;
+  --tech-soft: rgba(38, 127, 153, 0.1);
+  --warm: #795e26;
+  --syn-key: #0451a5;
+  --syn-str: #a31515;
+  --syn-num: #098658;
+  --syn-punc: #3b3b3b;
+  --shadow: 0 0 0 1px rgba(0, 0, 0, 0.02), 0 2px 8px -4px rgba(0, 0, 0, 0.16);
+  --radius: 6px;
+  --radius-sm: 4px;
 }
+:root[data-theme='light'] .btn { border-radius: 4px; }
+:root[data-theme='light'] .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
 
 /* ---------- Reset mínimo ---------- */
 *,
