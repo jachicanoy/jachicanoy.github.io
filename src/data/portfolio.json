@@ -534,25 +534,33 @@
       "id": "amazon-basin-monitor",
       "featured": true,
       "title": {
-        "en": "Amazon Basin Risk Monitor",
-        "es": "Monitor de riesgos de la cuenca amazónica"
+        "en": "PRISMA Amazonía",
+        "es": "PRISMA Amazonía"
       },
       "subtitle": {
-        "en": "Amazon Forever · ECHO-DP",
-        "es": "Amazon Forever · ECHO-DP"
+        "en": "Multi-hazard observatory for the Amazon basin",
+        "es": "Observatorio multiamenaza de la cuenca amazónica"
       },
       "org": "3iS",
       "region": "latam",
       "country": {
-        "en": "Amazon basin",
-        "es": "Cuenca amazónica"
+        "en": "Amazon basin, 6 countries",
+        "es": "Cuenca amazónica, 6 países"
       },
       "year": "2026",
+      "image": "prisma_amazonia",
       "description": {
-        "en": "Trilingual (ES/PT/EN) disaster-event monitor for the Amazon basin: curated event registry with reported-impact KPIs, FIRMS fire hotspots and SST layers, live filters by country, hazard, priority and date, and CSV export — rebuilt automatically by a GitHub Actions pipeline.",
-        "es": "Monitor trilingüe (ES/PT/EN) de eventos de desastre en la cuenca amazónica: registro curado de eventos con KPI de impacto reportado, focos de calor FIRMS y capas de SST, filtros en vivo por país, amenaza, prioridad y fecha, y exportación CSV, recompilado automáticamente con GitHub Actions."
+        "en": "I designed and built 3iS's public multi-hazard platform for the Amazon basin, launched in December 2026 within the EU-funded CUENCA consortium. A daily AI task finds and cross-checks new events; one JSON file per event is the source of truth; GitHub Actions pipelines add NASA FIRMS hotspots and official IDEAM and SENAMHI alerts and rebuild the viewer, which is published in Spanish, Portuguese and English.",
+        "es": "Diseñé y construí la plataforma pública multiamenaza de 3iS para la cuenca amazónica, lanzada en diciembre de 2026 en el consorcio CUENCA, financiado por la UE. Una tarea diaria con IA encuentra y verifica eventos nuevos; un archivo JSON por evento es la fuente de verdad; pipelines de GitHub Actions suman focos de calor de NASA FIRMS y alertas oficiales de IDEAM y SENAMHI y reconstruyen el visor, publicado en español, portugués e inglés."
       },
       "metrics": [
+        {
+          "label": {
+            "en": "Countries",
+            "es": "Países"
+          },
+          "value": "6"
+        },
         {
           "label": {
             "en": "Languages",
@@ -562,10 +570,13 @@
         },
         {
           "label": {
-            "en": "Pipeline",
-            "es": "Pipeline"
+            "en": "Role",
+            "es": "Rol"
           },
-          "value": "GitHub Actions"
+          "value": {
+            "en": "Architect and developer",
+            "es": "Arquitecto y desarrollador"
+          }
         }
       ],
       "tech": [
@@ -580,32 +591,53 @@
       "links": [
         {
           "label": {
-            "en": "Live app",
-            "es": "App en vivo"
+            "en": "Case study",
+            "es": "Caso de estudio"
           },
-          "url": "https://jachicanoy.github.io/amazon-basin-monitor/"
+          "url": {
+            "en": "work/prisma-amazonia/",
+            "es": "es/work/prisma-amazonia/"
+          },
+          "internal": true
         },
         {
-          "label": "GitHub",
-          "url": "https://github.com/jachicanoy/amazon-basin-monitor"
+          "label": {
+            "en": "Live platform",
+            "es": "Plataforma en vivo"
+          },
+          "url": "https://3is-global.github.io/echo_dp_amazon_monitor/"
+        },
+        {
+          "label": {
+            "en": "Launch post",
+            "es": "Lanzamiento"
+          },
+          "url": "https://lnkd.in/p/g8f4C94h"
+        },
+        {
+          "label": {
+            "en": "Source (3iS)",
+            "es": "Código (3iS)"
+          },
+          "url": "https://github.com/3iS-Global/echo_dp_amazon_monitor"
         }
       ],
       "method": [
         {
-          "en": "Event curation",
-          "es": "Curaduría de eventos"
+          "en": "AI verification",
+          "es": "Verificación con IA"
         },
         {
-          "en": "Hazard layers",
-          "es": "Capas de amenaza"
+          "en": "One file per event",
+          "es": "Un archivo por evento"
         },
         {
-          "en": "Automated rebuild",
-          "es": "Recompilación automática"
+          "en": "Automated pipelines",
+          "es": "Pipelines automáticos"
         },
         {
-          "en": "Multilingual monitor",
-          "es": "Monitor multilingüe"
+          "en": "Trilingual viewer",
+          "es": "Visor trilingüe"
         }
       ]
     },
@@ -2489,8 +2521,8 @@
           -64.0
         ],
         "note": {
-          "en": "3iS · Amazon Basin Risk Monitor (remote, 6 countries)",
-          "es": "3iS · Monitor de riesgos amazónico (remoto, 6 países)"
+          "en": "3iS · PRISMA Amazonía (remote, 6 countries)",
+          "es": "3iS · PRISMA Amazonía (remoto, 6 países)"
         },
         "countries": [
           {
@@ -3108,14 +3140,14 @@
     },
     {
       "org": "3iS",
-      "current": true,
+      "current": false,
       "role": {
         "en": "Geographic Information System Expert (part-time)",
         "es": "Experto en Sistemas de Información Geográfica (medio tiempo)"
       },
       "period": {
-        "en": "Dec 2025 — Present",
-        "es": "Dic 2025 — Actual"
+        "en": "Dec 2025 — Dec 2026",
+        "es": "Dic 2025 — Dic 2026"
       },
       "location": {
         "en": "Bogotá, Colombia",
@@ -3123,10 +3155,12 @@
       },
       "highlights": {
         "en": [
+          "Designed and built PRISMA Amazonía, the public multi-hazard observatory for the Amazon basin (CUENCA consortium, EU humanitarian aid), from architecture to handover.",
           "GIS software solutions and spatial-analysis workflows to maximise information synergy among humanitarian partners.",
           "Geospatial data-management systems ensuring interoperability and data-quality standards across inter-agency platforms."
         ],
         "es": [
+          "Diseñé y construí PRISMA Amazonía, el observatorio público multiamenaza de la cuenca amazónica (consorcio CUENCA, ayuda humanitaria de la UE), desde la arquitectura hasta el traspaso.",
           "Soluciones GIS y flujos de análisis espacial para maximizar la sinergia de información entre socios humanitarios.",
           "Sistemas de gestión de datos geoespaciales con estándares de interoperabilidad y calidad entre plataformas interagenciales."
         ]

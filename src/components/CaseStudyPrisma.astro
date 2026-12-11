@@ -1,0 +1,295 @@
+---
+/**
+ * Caso de estudio: PRISMA Amazonía (3iS, 2026).
+ * La plataforma, su código y sus datos pertenecen a 3iS; aquí solo se describe el trabajo
+ * y se enlaza a la versión oficial. El JSON del "editor" es un extracto real de un evento público.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import shot from '../assets/work/prisma_amazonia.webp';
+import { homeUrl, type Lang } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const other: Lang = lang === 'en' ? 'es' : 'en';
+const PATH = 'work/prisma-amazonia/';
+const LIVE = 'https://3is-global.github.io/echo_dp_amazon_monitor/';
+const REPO = 'https://github.com/3iS-Global/echo_dp_amazon_monitor';
+const POST = 'https://lnkd.in/p/g8f4C94h';
+
+// Extracto real de Events/AMZ-20260925-001.json (16 de las 50 claves)
+const event: [string, string][] = [
+  ['EVENT_ID', 'AMZ-20260925-001'],
+  ['FIRST_DETECTED_DATE', '2026-09-25'],
+  ['LAST_UPDATED_DATE', '2026-12-08'],
+  ['UPDATE_COUNT', '7'],
+  ['COUNTRY', 'Brazil'],
+  ['ADMINISTRATIVE_LEVEL_1', 'Acre'],
+  ['MUNICIPALITY', 'Feijó'],
+  ['AMAZON_BASIN_STATUS', 'INSIDE'],
+  ['HAZARD_TYPE', 'Wildfire'],
+  ['EVENT_STATUS', 'ONGOING'],
+  ['LATITUDE', '-8.1640'],
+  ['LONGITUDE', '-70.3540'],
+  ['GEOGRAPHIC_CONFIDENCE', 'MEDIUM'],
+  ['ALERT_PRIORITY', 'ORANGE'],
+  ['VERIFICATION_STATUS', 'SINGLE_SOURCE'],
+  ['PRIMARY_SOURCE', 'UFAC – Projeto AcreQueimadas, vía Acre Agora'],
+];
+
+const C = {
+  en: {
+    title: 'PRISMA Amazonía case study — Jerson Achicanoy',
+    back: 'Back to portfolio',
+    langName: 'Español',
+    kind: 'Case study for 3iS, 2026',
+    lead: 'A public platform that follows disasters across the Amazon basin in six countries. I designed it, built it, and handed it over to 3iS, which launched it in December 2026.',
+    open: 'Open the platform',
+    source: 'Source code on GitHub',
+    post: 'Launch announcement on LinkedIn',
+    editorCaption: 'One event, one file. Every record keeps the same 50 keys, in the same order, with real coordinates and a source link. This is an excerpt of a wildfire record from Acre, Brazil.',
+    statusLeft: 'Events ▸ AMZ-20260925-001.json',
+    statusRight: '16 of 50 keys',
+    shotAlt: 'PRISMA Amazonía: event map of the Amazon basin with FIRMS hotspots, the El Niño sea-surface anomaly and the list of active alerts.',
+    shotCaption: 'The public viewer in December 2026, with the event list, reported affected population and NASA FIRMS hotspots.',
+    problemH: 'The problem',
+    problem: [
+      'The Amazon basin spans Bolivia, Brazil, Colombia, Ecuador, Peru and Venezuela. Each country reports floods, fires and landslides in its own language, format and portal, and most local events only show up in regional press.',
+      'Humanitarian partners in the CUENCA consortium needed one place to see what was happening across the basin, with every figure traceable to an official source.',
+    ],
+    builtH: 'What I built',
+    built: 'I was responsible for the whole system: the data model, the AI-assisted verification task, the automated pipelines, the trilingual viewer, the quarterly report, the documentation and the training for the team that now runs it.',
+    howH: 'How it works',
+    how: [
+      ['Find and verify', 'Every morning, an AI task searches official sources and regional press in Spanish, Portuguese and English, cross-checks each candidate and discards anything outside the basin.'],
+      ['Record', 'Each new event becomes one small JSON file. A known event is updated in place, so the same fire is never counted twice.'],
+      ['Rebuild', 'GitHub Actions pipelines rebuild the viewer\'s data, add NASA FIRMS fire hotspots and official alerts from IDEAM (Colombia) and GDACS, and check every file before publishing.'],
+      ['Publish', 'GitHub Pages serves a static viewer in three languages. SENAMHI (Peru) alerts load live in the browser.'],
+    ],
+    decisionsH: 'Decisions that mattered',
+    decisions: [
+      ['AI only where judgment is needed', 'Deciding whether two reports describe the same event takes language understanding. Everything else, from aggregates to hotspots, is deterministic Python: reproducible, auditable and free to run.'],
+      ['Data apart from the page', 'The first version regenerated a single HTML file every day. Splitting data from presentation cut the daily cost and made every change reviewable in the commit history.'],
+      ['Impact-based alert levels', 'Alert colours follow the WMO impact-based warning guidelines (WMO-No. 1150), not the colour each source happens to use, so a red alert means the same thing in every country.'],
+      ['Reported figures only', 'Affected population comes from official sources or cited media. The viewer shows no projections or estimates, and families are never converted into people.'],
+      ['Live when the cloud is blocked', 'SENAMHI blocks requests from cloud servers, so the viewer queries its API and map service from the visitor\'s browser, with a daily snapshot as a fallback.'],
+    ],
+    resultsH: 'Results',
+    results: [
+      'Continuous monitoring since August 2026, with more than 50 events recorded by December 2026.',
+      'Public launch by 3iS in December 2026, in Spanish, Portuguese and English.',
+      'Official alerts from IDEAM and SENAMHI, NASA FIRMS hotspots, the El Niño signal, forecasts and quarterly reports in one viewer.',
+      'A documented handover: technical and non-technical guides, operating sessions and an institutional setup that no longer depends on one person.',
+    ],
+    creditsH: 'Credits',
+    credits: 'PRISMA Amazonía was developed at 3iS within the CUENCA consortium, led by Diakonie Katastrophenhilfe with World Vision Peru, Visão Mundial Brasil, PREDES and 3iS, and funded by European Union Humanitarian Aid. The platform, its code and its data belong to 3iS.',
+  },
+  es: {
+    title: 'Caso de estudio PRISMA Amazonía — Jerson Achicanoy',
+    back: 'Volver al portafolio',
+    langName: 'English',
+    kind: 'Caso de estudio para 3iS, 2026',
+    lead: 'Una plataforma pública que sigue los desastres en la cuenca amazónica de seis países. La diseñé, la construí y se la entregué a 3iS, que la lanzó en diciembre de 2026.',
+    open: 'Abrir la plataforma',
+    source: 'Código en GitHub',
+    post: 'Anuncio de lanzamiento en LinkedIn',
+    editorCaption: 'Un evento, un archivo. Cada registro mantiene las mismas 50 claves, en el mismo orden, con coordenadas reales y el enlace a su fuente. Este es un extracto del registro de un incendio en Acre, Brasil.',
+    statusLeft: 'Events ▸ AMZ-20260925-001.json',
+    statusRight: '16 de 50 claves',
+    shotAlt: 'PRISMA Amazonía: mapa de eventos de la cuenca amazónica con focos FIRMS, la anomalía de temperatura del mar de El Niño y la lista de alertas activas.',
+    shotCaption: 'El visor público en diciembre de 2026, con la lista de eventos, la población afectada reportada y los focos de calor de NASA FIRMS.',
+    problemH: 'El problema',
+    problem: [
+      'La cuenca amazónica abarca Bolivia, Brasil, Colombia, Ecuador, Perú y Venezuela. Cada país reporta inundaciones, incendios y deslizamientos en su propio idioma, formato y portal, y la mayoría de los eventos locales solo aparecen en la prensa regional.',
+      'Los socios humanitarios del consorcio CUENCA necesitaban un solo lugar para ver lo que pasaba en toda la cuenca, con cada cifra rastreable hasta una fuente oficial.',
+    ],
+    builtH: 'Lo que construí',
+    built: 'Fui responsable del sistema completo: el modelo de datos, la tarea de verificación con IA, los pipelines automáticos, el visor trilingüe, el informe trimestral, la documentación y la capacitación del equipo que hoy lo opera.',
+    howH: 'Cómo funciona',
+    how: [
+      ['Encontrar y verificar', 'Cada mañana, una tarea con IA busca en fuentes oficiales y prensa regional en español, portugués e inglés, contrasta cada candidato y descarta lo que está fuera de la cuenca.'],
+      ['Registrar', 'Cada evento nuevo se convierte en un pequeño archivo JSON. Un evento conocido se actualiza en su lugar, así el mismo incendio nunca se cuenta dos veces.'],
+      ['Reconstruir', 'Pipelines de GitHub Actions reconstruyen los datos del visor, suman los focos de calor de NASA FIRMS y las alertas oficiales de IDEAM (Colombia) y GDACS, y validan cada archivo antes de publicar.'],
+      ['Publicar', 'GitHub Pages sirve un visor estático en tres idiomas. Las alertas del SENAMHI (Perú) se cargan en vivo en el navegador.'],
+    ],
+    decisionsH: 'Decisiones que importaron',
+    decisions: [
+      ['IA solo donde hace falta criterio', 'Decidir si dos noticias describen el mismo evento exige entender el lenguaje. Todo lo demás, de los agregados a los focos de calor, es Python determinista: reproducible, auditable y sin costo de ejecución.'],
+      ['Datos separados de la página', 'La primera versión regeneraba un solo archivo HTML cada día. Separar los datos del diseño redujo el costo diario y dejó cada cambio revisable en el historial de commits.'],
+      ['Niveles de alerta por impacto', 'Los colores de alerta siguen las directrices de la OMM para avisos basados en impactos (OMM-N.° 1150), no el color que use cada fuente, así una alerta roja significa lo mismo en todos los países.'],
+      ['Solo cifras reportadas', 'La población afectada viene de fuentes oficiales o de medios citados. El visor no muestra proyecciones ni estimaciones, y las familias nunca se convierten en personas.'],
+      ['En vivo cuando la nube está bloqueada', 'El SENAMHI bloquea las consultas desde servidores en la nube, así que el visor consulta su API y su servicio de mapas desde el navegador de quien lo visita, con una copia diaria como respaldo.'],
+    ],
+    resultsH: 'Resultados',
+    results: [
+      'Monitoreo continuo desde agosto de 2026, con más de 50 eventos registrados a diciembre de 2026.',
+      'Lanzamiento público por 3iS en diciembre de 2026, en español, portugués e inglés.',
+      'Alertas oficiales de IDEAM y SENAMHI, focos de calor de NASA FIRMS, la señal de El Niño, pronósticos e informes trimestrales en un solo visor.',
+      'Un traspaso documentado: guías técnica y no técnica, sesiones de operación y una configuración institucional que ya no depende de una sola persona.',
+    ],
+    creditsH: 'Créditos',
+    credits: 'PRISMA Amazonía se desarrolló en 3iS dentro del consorcio CUENCA, liderado por Diakonie Katastrophenhilfe con World Vision Perú, Visão Mundial Brasil, PREDES y 3iS, y financiado por la Ayuda Humanitaria de la Unión Europea. La plataforma, su código y sus datos pertenecen a 3iS.',
+  },
+}[lang];
+
+const portfolio = homeUrl(lang) + '#projects';
+const lines = [
+  { t: 'open' },
+  ...event.map(([k, v], i) => ({ t: 'pair', k, v, last: i === event.length - 1 })),
+  { t: 'more' },
+  { t: 'close' },
+];
+const isNum = (v: string) => /^-?\d+(\.\d+)?$/.test(v);
+---
+<BaseLayout lang={lang} title={C.title} path={PATH}>
+  <header class="cs-top">
+    <div class="wrap row">
+      <a class="back" href={portfolio}><Icon name="arrow" size={16} class="flip" /> {C.back}</a>
+      <a class="lang" href={homeUrl(other) + PATH} hreflang={other} lang={other}>{C.langName}</a>
+    </div>
+  </header>
+
+  <main id="main" class="cs">
+    <div class="wrap">
+      <p class="kind">{C.kind}</p>
+      <h1>PRISMA Amazonía</h1>
+      <p class="lead">{C.lead}</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href={LIVE} target="_blank" rel="noopener">{C.open} <Icon name="external" size={16} /></a>
+        <a class="btn" href={REPO} target="_blank" rel="noopener">{C.source} <Icon name="external" size={16} /></a>
+        <a class="btn" href={POST} target="_blank" rel="noopener">{C.post} <Icon name="external" size={16} /></a>
+      </div>
+    </div>
+
+    <figure class="wrap editor-fig">
+      <div class="editor" role="img" aria-label={C.editorCaption}>
+        <div class="tabs" aria-hidden="true">
+          <span class="tab"><span class="braces">{'{}'}</span> AMZ-20260925-001.json</span>
+        </div>
+        <div class="crumbs" aria-hidden="true">echo_dp_amazon_monitor ▸ Events ▸ AMZ-20260925-001.json</div>
+        <pre aria-hidden="true"><code>{lines.map((l, i) => (
+          <span class="ln"><span class="no">{i + 1}</span>{
+            l.t === 'open' ? <span class="p">{'{'}</span>
+            : l.t === 'close' ? <span class="p">{'}'}</span>
+            : l.t === 'more' ? <span class="more">  …</span>
+            : <>  <span class="k">"{l.k}"</span><span class="p">: </span><span class={isNum(l.v!) ? 'n' : 's'}>"{l.v}"</span><span class="p">,</span></>
+          }</span>
+        ))}</code></pre>
+        <div class="status" aria-hidden="true"><span>{C.statusLeft}</span><span>JSON</span><span>UTF-8</span><span class="sr">{C.statusRight}</span></div>
+      </div>
+      <figcaption>{C.editorCaption}</figcaption>
+    </figure>
+
+    <article class="wrap prose">
+      <h2>{C.problemH}</h2>
+      {C.problem.map((p) => <p>{p}</p>)}
+
+      <h2>{C.builtH}</h2>
+      <p>{C.built}</p>
+
+      <figure class="shot">
+        <Image src={shot} alt={C.shotAlt} widths={[800, 1568]} sizes="(max-width: 960px) 100vw, 880px" />
+        <figcaption>{C.shotCaption}</figcaption>
+      </figure>
+
+      <h2>{C.howH}</h2>
+      <ol class="steps">
+        {C.how.map(([h, d]) => <li><strong>{h}</strong><span>{d}</span></li>)}
+      </ol>
+
+      <h2>{C.decisionsH}</h2>
+      <dl class="decisions">
+        {C.decisions.map(([h, d]) => <div><dt>{h}</dt><dd>{d}</dd></div>)}
+      </dl>
+
+      <h2>{C.resultsH}</h2>
+      <ul class="results">{C.results.map((r) => <li>{r}</li>)}</ul>
+
+      <h2>{C.creditsH}</h2>
+      <p class="credits">{C.credits}</p>
+
+      <p class="end"><a class="back" href={portfolio}><Icon name="arrow" size={16} class="flip" /> {C.back}</a></p>
+    </article>
+  </main>
+</BaseLayout>
+
+<style>
+  .wrap { width: 100%; max-width: 920px; margin-inline: auto; padding-inline: var(--gutter); }
+  .cs-top { position: sticky; top: 0; z-index: 10; background: var(--bg-elev); border-bottom: 1px solid var(--line-soft); }
+  .row { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--accent); }
+  .back:hover, .lang:hover { text-decoration: underline; text-underline-offset: 4px; }
+  :global(.flip) { transform: scaleX(-1); }
+  .lang { font-size: 0.875rem; color: var(--text-2); }
+
+  .cs { padding-block: clamp(40px, 7vw, 88px) clamp(56px, 9vw, 120px); }
+  .kind { font-size: 0.9375rem; color: var(--muted); }
+  h1 { margin-top: 10px; font-size: clamp(2.4rem, 6.2vw, 4.25rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.02; }
+  .lead { margin-top: 18px; max-width: 60ch; font-size: clamp(1.0625rem, 1.6vw, 1.25rem); font-weight: 300; color: var(--text-2); line-height: 1.6; }
+  .ctas { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* El elemento memorable: un editor con el tema Light Modern mostrando un evento real */
+  .editor-fig { margin-block: clamp(40px, 6vw, 64px) 0; }
+  .editor {
+    border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; background: var(--surface);
+    box-shadow: var(--shadow);
+    --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, 'SF Mono', Menlo, ui-monospace, monospace;
+  }
+  .tabs { display: flex; background: var(--bg-elev); border-bottom: 1px solid var(--line-soft); }
+  .tab {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 0.8125rem; color: var(--text);
+    background: var(--surface); border-right: 1px solid var(--line-soft); box-shadow: inset 0 1px 0 var(--accent-fill); margin-bottom: -1px;
+  }
+  .braces { font-family: var(--mono); font-weight: 700; color: var(--warm); font-size: 0.75rem; }
+  .crumbs { padding: 4px 16px; font-size: 0.75rem; color: var(--muted); border-bottom: 1px solid var(--line-soft); }
+  pre { margin: 0; padding: 10px 0 14px; overflow-x: auto; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.6; }
+  code { display: block; min-width: max-content; }
+  .ln { display: block; padding-right: 24px; white-space: pre; }
+  .no { display: inline-block; width: 3.2em; padding-right: 1.4em; text-align: right; color: var(--muted); user-select: none; }
+  .k { color: var(--syn-key, var(--accent)); }
+  .s { color: var(--syn-str, var(--warm)); }
+  .n { color: var(--syn-num, var(--tech)); }
+  .p { color: var(--syn-punc, var(--text-2)); }
+  .more { color: var(--muted); }
+  .status {
+    display: flex; gap: 18px; padding: 3px 12px; font-size: 0.75rem; color: var(--text-2);
+    background: var(--bg-elev); border-top: 1px solid var(--line-soft);
+  }
+  .status span:first-child { margin-right: auto; }
+  .status .sr { color: var(--muted); }
+  figcaption { margin-top: 12px; max-width: 70ch; font-size: 0.875rem; color: var(--muted); line-height: 1.55; }
+
+  .prose { margin-top: clamp(48px, 7vw, 80px); }
+  .prose > * { max-width: 68ch; }
+  .prose h2 { margin-top: clamp(40px, 5vw, 56px); font-size: clamp(1.35rem, 2.2vw, 1.6rem); font-weight: 700; letter-spacing: -0.01em; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p { margin-top: 14px; color: var(--text-2); }
+  .shot { max-width: none; margin: clamp(32px, 5vw, 48px) 0 0; }
+  .shot :global(img) { width: 100%; height: auto; border: 1px solid var(--line-soft); border-radius: var(--radius); }
+
+  .steps { counter-reset: s; margin-top: 18px; display: grid; gap: 0; border-left: 1px solid var(--line); }
+  .steps li { counter-increment: s; position: relative; display: grid; gap: 4px; padding: 0 0 22px 28px; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before {
+    content: counter(s); position: absolute; left: -12px; top: 1px; width: 23px; height: 23px; display: grid; place-items: center;
+    font-size: 0.75rem; font-weight: 700; color: #fff; background: var(--accent-fill); border-radius: 50%;
+  }
+  .steps strong { color: var(--text); }
+  .steps span { color: var(--text-2); }
+
+  .decisions { margin: 18px 0 0; display: grid; gap: 20px; }
+  .decisions dt { font-weight: 700; color: var(--text); }
+  .decisions dd { margin: 4px 0 0; color: var(--text-2); }
+
+  .results { margin-top: 16px; display: grid; gap: 10px; }
+  .results li { position: relative; padding-left: 22px; color: var(--text-2); }
+  .results li::before { content: ''; position: absolute; left: 2px; top: 0.7em; width: 8px; height: 8px; border-radius: 2px; background: var(--tech); }
+
+  .credits { font-size: 0.9375rem; }
+  .end { margin-top: clamp(48px, 6vw, 72px); padding-top: 20px; border-top: 1px solid var(--line-soft); }
+
+  @media (max-width: 640px) {
+    pre { font-size: 0.75rem; }
+    .status span:not(:first-child) { display: none; }
+  }
+</style>

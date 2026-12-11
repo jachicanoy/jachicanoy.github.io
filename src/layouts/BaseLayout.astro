@@ -37,7 +37,7 @@ const jsonLd = {
     <link rel="canonical" href={abs(lang)} />
     {(Object.keys(languages) as Lang[]).map((l) => <link rel="alternate" hreflang={l} href={abs(l)} />)}
     <link rel="alternate" hreflang="x-default" href={abs(defaultLang)} />
-    <meta name="theme-color" content="#0d1a22" />
+    <meta name="theme-color" content="#f8f8f8" />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -59,8 +59,10 @@ const jsonLd = {
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
+        // Tema por defecto: claro (VS Code Light Modern); el oscuro queda como opción guardada
+        d.dataset.theme = 'light';
         try {
-          var th = localStorage.getItem('theme'); if (th === 'light') d.dataset.theme = 'light';
+          if (localStorage.getItem('theme') === 'dark') delete d.dataset.theme;
           // Primera visita a la raíz (EN) con navegador en español: ir a /es/ una sola vez
           if (lang === 'en' && !localStorage.getItem('lang') && /^es\b/i.test(navigator.language || '')) {
             localStorage.setItem('lang', 'es');
