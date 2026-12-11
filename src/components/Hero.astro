@@ -94,7 +94,8 @@ const credit = es ? 'Fotos: tripulación de la Estación Espacial Internacional,
   .hero { position: relative; padding-bottom: clamp(48px, 7vw, 88px); }
 
   /* Escenario: fotografías desde la EEI a sangre completa, con fundido */
-  .stage { position: relative; isolation: isolate; min-height: min(88vh, 820px); display: flex; align-items: flex-end; overflow: hidden; background: #0a1420; color: #fff; }
+  /* Acento del inicio: ámbar de las luces de ciudad vistas de noche desde el espacio */
+  .stage { --sodium: #ffb347; --sodium-soft: #ffc46b; --sodium-fill: #f2a93b; position: relative; isolation: isolate; min-height: min(88vh, 820px); display: flex; align-items: flex-end; overflow: hidden; background: #0a1420; color: #fff; }
   .slides { position: absolute; inset: 0; z-index: -2; }
   .slide {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none;
@@ -118,14 +119,16 @@ const credit = es ? 'Fotos: tripulación de la Estación Espacial Internacional,
     border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.88);
     background: rgba(4, 12, 22, 0.25); backdrop-filter: blur(4px);
   }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #4daafc; box-shadow: 0 0 0 4px rgba(77, 170, 252, 0.25); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sodium); box-shadow: 0 0 0 4px rgba(255, 179, 71, 0.25); }
   h1 { margin-top: 26px; display: grid; gap: 14px; }
   .name { font-size: clamp(2.6rem, 7.2vw, 5.6rem); font-weight: 300; letter-spacing: -0.035em; line-height: 0.98; color: #fff; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35); }
   .suffix { font-size: 0.26em; font-weight: 400; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.7); margin-left: 0.5em; vertical-align: 0.9em; white-space: nowrap; }
-  .role { font-size: clamp(1.05rem, 2vw, 1.4rem); font-weight: 700; color: #8cc8ff; max-width: 30em; }
+  .role { font-size: clamp(1.05rem, 2vw, 1.4rem); font-weight: 700; color: var(--sodium-soft); max-width: 30em; }
   .tagline { margin-top: 24px; max-width: 34em; font-size: clamp(1.05rem, 1.6vw, 1.25rem); font-weight: 300; color: rgba(255, 255, 255, 0.9); line-height: 1.6; }
   .scope { margin-top: 16px; display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: rgba(255, 255, 255, 0.72); }
   .ctas { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .ctas .btn-primary { background: var(--sodium-fill); border-color: var(--sodium-fill); color: #1d1405; }
+  .ctas .btn-primary:hover { background: var(--sodium); border-color: var(--sodium); }
   .ctas .btn:not(.btn-primary) { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.45); color: #fff; backdrop-filter: blur(4px); }
   .ctas .btn:not(.btn-primary):hover { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
   .socials { display: flex; gap: 4px; margin-left: 4px; }
@@ -135,7 +138,7 @@ const credit = es ? 'Fotos: tripulación de la Estación Espacial Internacional,
 
   /* Ficha de la fotografía: el motivo de coordenadas */
   .caption {
-    margin: 0; width: 280px; padding: 14px 16px 12px; border-left: 2px solid rgba(255, 255, 255, 0.85);
+    margin: 0; width: 280px; padding: 14px 16px 12px; border-left: 2px solid var(--sodium);
     background: rgba(4, 12, 22, 0.45); backdrop-filter: blur(8px); font-size: 0.8125rem; line-height: 1.45;
   }
   .caption p { margin: 0; }
@@ -152,7 +155,7 @@ const credit = es ? 'Fotos: tripulación de la Estación Espacial Internacional,
   .bars { display: flex; gap: 4px; margin-top: 12px; }
   .bars button { flex: 1; height: 16px; display: grid; align-items: center; }
   .bars span { display: block; height: 2px; background: rgba(255, 255, 255, 0.3); position: relative; overflow: hidden; }
-  .bars span::after { content: ''; position: absolute; inset: 0; background: #fff; transform: scaleX(0); transform-origin: left; }
+  .bars span::after { content: ''; position: absolute; inset: 0; background: var(--sodium-soft); transform: scaleX(0); transform-origin: left; }
   .bars button.done span::after { transform: scaleX(1); }
   .bars button[aria-pressed='true'] span::after { animation: fill var(--dur, 7s) linear forwards; }
   .stage.paused .bars button[aria-pressed='true'] span::after { animation: none; transform: scaleX(1); }
