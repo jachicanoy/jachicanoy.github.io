@@ -15,6 +15,7 @@ const other: Lang = lang === 'en' ? 'es' : 'en';
 const PATH = 'work/prisma-amazonia/';
 const LIVE = 'https://3is-global.github.io/echo_dp_amazon_monitor/';
 const REPO = 'https://github.com/3iS-Global/echo_dp_amazon_monitor';
+const POST = 'https://lnkd.in/p/g8f4C94h';
 
 // Extracto real de Events/AMZ-20260925-001.json (16 de las 50 claves)
 const event: [string, string][] = [
@@ -45,6 +46,7 @@ const C = {
     lead: 'A public platform that follows disasters across the Amazon basin in six countries. I designed it, built it, and handed it over to 3iS, which launched it in December 2026.',
     open: 'Open the platform',
     source: 'Source code on GitHub',
+    post: 'Launch announcement on LinkedIn',
     editorCaption: 'One event, one file. Every record keeps the same 50 keys, in the same order, with real coordinates and a source link. This is an excerpt of a wildfire record from Acre, Brazil.',
     statusLeft: 'Events ▸ AMZ-20260925-001.json',
     statusRight: '16 of 50 keys',
@@ -90,6 +92,7 @@ const C = {
     lead: 'Una plataforma pública que sigue los desastres en la cuenca amazónica de seis países. La diseñé, la construí y se la entregué a 3iS, que la lanzó en diciembre de 2026.',
     open: 'Abrir la plataforma',
     source: 'Código en GitHub',
+    post: 'Anuncio de lanzamiento en LinkedIn',
     editorCaption: 'Un evento, un archivo. Cada registro mantiene las mismas 50 claves, en el mismo orden, con coordenadas reales y el enlace a su fuente. Este es un extracto del registro de un incendio en Acre, Brasil.',
     statusLeft: 'Events ▸ AMZ-20260925-001.json',
     statusRight: '16 de 50 claves',
@@ -154,6 +157,7 @@ const isNum = (v: string) => /^-?\d+(\.\d+)?$/.test(v);
       <div class="ctas">
         <a class="btn btn-primary" href={LIVE} target="_blank" rel="noopener">{C.open} <Icon name="external" size={16} /></a>
         <a class="btn" href={REPO} target="_blank" rel="noopener">{C.source} <Icon name="external" size={16} /></a>
+        <a class="btn" href={POST} target="_blank" rel="noopener">{C.post} <Icon name="external" size={16} /></a>
       </div>
     </div>
 

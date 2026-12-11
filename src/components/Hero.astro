@@ -8,25 +8,33 @@ const T = t(lang);
 const { profile, links } = data;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
-// Curvas de nivel procedurales (generadas en build, 0 KB de JS en cliente).
-function contour(r: number, seed: number, cx = 300, cy = 300) {
-  const pts: [number, number][] = [];
-  const n = 40;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const k = r * (1 + 0.09 * Math.sin(3 * a + seed) + 0.05 * Math.sin(5 * a - seed * 1.7) + 0.03 * Math.cos(7 * a + seed * 0.6));
-    pts.push([cx + k * Math.cos(a), cy + k * 0.86 * Math.sin(a)]);
-  }
-  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += `C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
-  }
-  return d + 'Z';
-}
-const rings = Array.from({ length: 13 }, (_, i) => ({ d: contour(24 + i * 17, i * 0.55), i }));
+// Globo: imagen satelital real (NASA Blue Marble de día, Black Marble de noche, vía GIBS),
+// iluminado con la posición del sol en el momento de la visita. Recorre lugares donde trabajé con amenazas.
+const SITES = [
+  { lat: -3.75, lng: -64.0, hz: 'fire', place: { en: 'Amazon basin', es: 'Cuenca amazónica' }, hazard: { en: 'Fires and floods', es: 'Incendios e inundaciones' }, work: { en: 'PRISMA Amazonía, 3iS, 2026', es: 'PRISMA Amazonía, 3iS, 2026' } },
+  { lat: 13.1, lng: -59.6, hz: 'storm', place: { en: 'Eastern Caribbean', es: 'Caribe Oriental' }, hazard: { en: 'Hurricanes', es: 'Huracanes' }, work: { en: 'Early warning and CCRI-DRM, UNICEF, 2023–24', es: 'Alerta temprana y CCRI-DRM, UNICEF, 2023–24' } },
+  { lat: -2.19, lng: -79.89, hz: 'wave', place: { en: 'Coastal Ecuador', es: 'Costa de Ecuador' }, hazard: { en: 'El Niño floods', es: 'Inundaciones por El Niño' }, work: { en: 'Hazard Chronicity Index, 3iS, 2026', es: 'Índice de cronicidad de amenazas, 3iS, 2026' } },
+  { lat: 0.85, lng: 30.15, hz: 'wave', place: { en: 'Semliki basin, Uganda', es: 'Cuenca del Semliki, Uganda' }, hazard: { en: 'River floods', es: 'Inundaciones fluviales' }, work: { en: 'Flood forecasting pipeline, WFP, 2025', es: 'Pipeline de pronóstico de inundaciones, PMA, 2025' } },
+  { lat: 2.53, lng: 34.66, hz: 'sun', place: { en: 'Karamoja, Uganda', es: 'Karamoja, Uganda' }, hazard: { en: 'Drought', es: 'Sequía' }, work: { en: 'Drought and food security index, WFP, 2025', es: 'Índice de sequía y seguridad alimentaria, PMA, 2025' } },
+  { lat: 2.05, lng: 45.32, hz: 'move', place: { en: 'Somalia', es: 'Somalia' }, hazard: { en: 'Drought and displacement', es: 'Sequía y desplazamiento' }, work: { en: 'Displacement forecasting, PhD research', es: 'Pronóstico de desplazamiento, investigación doctoral' } },
+].map((x) => ({ lat: x.lat, lng: x.lng, hz: x.hz, place: L(x.place as any, lang), hazard: L(x.hazard as any, lang), work: L(x.work as any, lang) }));
+const dms = (v: number, pos: string, neg: string, w: number) => {
+  const a = Math.abs(v), d = Math.floor(a), m = Math.round((a - d) * 60);
+  return `${String(d).padStart(w, '0')}°${String(m).padStart(2, '0')}′${v >= 0 ? pos : neg}`;
+};
+const coord = (s: { lat: number; lng: number }) => [dms(s.lat, 'N', 'S', 2), dms(s.lng, 'E', 'W', 3)];
+const caption = lang === 'es'
+  ? 'El día y la noche sobre la Tierra en este momento, sobre amenazas en las que he trabajado. Imágenes NASA Blue Marble y Black Marble.'
+  : 'Day and night over Earth right now, centred on hazards I have worked on. NASA Blue Marble and Black Marble imagery.';
+const pickLabel = lang === 'es' ? 'Ver' : 'Show';
+// Iconos de amenaza (trazo 1.6)
+const HZ: Record<string, string> = {
+  fire: 'M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.2 2.3-5.4 3.6-7.6.4 1.6 1.2 2.7 2.3 3.3C11.6 7.3 13 4.9 15 3c-.3 3 3.5 5.6 3.5 10.6C18.5 18 15.9 21 12 21Z',
+  storm: 'M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0-5c0-3 2-5.5 6-6.5-2.5 1.5-3.5 3.5-3.5 5M12 14.5c0 3-2 5.5-6 6.5 2.5-1.5 3.5-3.5 3.5-5',
+  wave: 'M3 9c1.5 0 1.5-1.5 3-1.5S7.5 9 9 9s1.5-1.5 3-1.5S13.5 9 15 9s1.5-1.5 3-1.5S19.5 9 21 9M3 14c1.5 0 1.5-1.5 3-1.5S7.5 14 9 14s1.5-1.5 3-1.5 1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5M3 19c1.5 0 1.5-1.5 3-1.5S7.5 19 9 19s1.5-1.5 3-1.5 1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5',
+  sun: 'M12 12.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 2v1.5M5 9H3.5M20.5 9H19M6.7 3.7l1 1M17.3 3.7l-1 1M3 17h18M6 21l2.5-4M12 21v-4M18 21l-2.5-4',
+  move: 'M4 12h11m0 0-3.5-3.5M15 12l-3.5 3.5M20 5v14',
+};
 const ok = (u: string) => /^https?:/.test(u) && !u.includes('TODO');
 ---
 <section class="hero" id="top">
@@ -51,18 +59,32 @@ const ok = (u: string) => /^https?:/.test(u) && !u.includes('TODO');
       </div>
     </div>
 
-    <div class="hero-visual" aria-hidden="true">
-      <svg viewBox="0 0 600 600" class="contours">
-        {rings.map((r) => <path d={r.d} class={r.i % 4 === 0 ? 'index' : ''} style={`--i:${r.i}`} />)}
-        <g class="crosshair">
-          <line x1="300" y1="250" x2="300" y2="350" /><line x1="250" y1="300" x2="350" y2="300" />
-          <circle cx="300" cy="300" r="5" />
-        </g>
-      </svg>
-      <div class="coord mono-num">
-        <span>04°42′N</span><span>074°04′W</span><span class="elev">2 640 m</span>
+    <figure class="hero-visual" data-globe data-sites={JSON.stringify(SITES)}>
+      <div class="globe-wrap">
+        <div class="globe" aria-hidden="true">
+          <canvas width="520" height="520"></canvas>
+          <div class="markers" data-markers>
+            {SITES.map((_, i) => <span class="mk" data-mk={i}></span>)}
+          </div>
+        </div>
       </div>
-    </div>
+      <div class="readout" data-readout aria-live="polite">
+        <p class="hz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path data-hz-icon d={HZ[SITES[0].hz]} /></svg>
+          <span data-hz>{SITES[0].hazard}</span>
+        </p>
+        <p class="place" data-place>{SITES[0].place}</p>
+        <p class="ll mono-num"><span data-lat>{coord(SITES[0])[0]}</span><span data-lng>{coord(SITES[0])[1]}</span></p>
+        <p class="work" data-work>{SITES[0].work}</p>
+        <div class="picker" role="group" aria-label={lang === 'es' ? 'Lugares' : 'Places'}>
+          {SITES.map((x, i) => (
+            <button type="button" data-pick={i} aria-label={`${pickLabel}: ${x.place}`} aria-pressed={i === 0 ? 'true' : 'false'}
+              data-icon={HZ[x.hz]} data-lat-t={coord(x)[0]} data-lng-t={coord(x)[1]}></button>
+          ))}
+        </div>
+      </div>
+      <figcaption class="credit">{caption}</figcaption>
+    </figure>
   </div>
 
   <div class="container">
@@ -93,22 +115,51 @@ const ok = (u: string) => /^https?:/.test(u) && !u.includes('TODO');
   .icon-link { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text-2); transition: color 0.2s, background 0.2s; }
   .icon-link:hover { color: var(--accent); background: var(--surface); }
 
-  .hero-visual { position: relative; aspect-ratio: 1; max-width: 520px; justify-self: end; width: 100%; }
-  .contours { width: 100%; height: 100%; }
-  .contours path {
-    fill: none; stroke: var(--text); stroke-opacity: calc(0.05 + var(--i) * 0.008); stroke-width: 1;
-    stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: draw 2.6s var(--ease) forwards; animation-delay: calc(var(--i) * 70ms);
+  /* Globo satelital: el elemento memorable del sitio */
+  .hero-visual { margin: 0; position: relative; justify-self: end; width: 100%; max-width: 500px; }
+  .globe-wrap { position: relative; aspect-ratio: 1; }
+  .globe-wrap::before {
+    /* atmósfera */
+    content: ''; position: absolute; inset: 2.5%; border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 95, 184, 0.10), 0 0 46px 6px rgba(80, 150, 230, 0.28), 0 30px 60px -30px rgba(0, 40, 90, 0.45);
   }
-  .contours path.index { stroke: var(--accent); stroke-opacity: 0.5; stroke-width: 1.2; }
-  .crosshair line { stroke: var(--warm); stroke-opacity: 0.6; stroke-width: 1; }
-  .crosshair circle { fill: var(--bg); stroke: var(--warm); stroke-width: 1.5; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  .coord {
-    position: absolute; right: 4%; bottom: 8%; display: grid; gap: 2px; padding: 10px 14px;
-    font-size: 0.75rem; letter-spacing: 0.08em; color: var(--text-2);
-    border-left: 1px solid var(--warm); background: color-mix(in srgb, var(--bg) 70%, transparent);
+  .globe { position: absolute; inset: 4%; border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 38% 34%, #2c5d93, #0d2647 62%, #06142a); }
+  .globe canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s var(--ease); }
+  .globe.ready canvas { opacity: 1; }
+  .markers { position: absolute; inset: 0; pointer-events: none; }
+  .mk {
+    position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25); opacity: 0; transition: opacity 0.3s;
   }
-  .coord .elev { color: var(--muted); }
+  .mk.on { opacity: 0.85; }
+  .mk.focus { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; background: #f85149; box-shadow: 0 0 0 2px #fff; opacity: 1; }
+  .mk.focus::after {
+    content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #f85149;
+    animation: ping 1.8s ease-out infinite;
+  }
+  @keyframes ping { from { transform: scale(1); opacity: 0.9; } to { transform: scale(4.2); opacity: 0; } }
+
+  .readout {
+    position: absolute; right: -3%; top: 57%; width: min(250px, 62%); padding: 12px 14px 10px;
+    background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(6px);
+    border: 1px solid var(--line-soft); border-left: 2px solid #f85149; border-radius: var(--radius-sm);
+    box-shadow: var(--shadow); font-size: 0.8125rem; line-height: 1.4;
+  }
+  .readout p { margin: 0; }
+  .hz { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text); }
+  .hz svg { color: #d1242f; flex: none; }
+  .place { margin-top: 2px !important; color: var(--text-2); }
+  .ll { margin-top: 6px !important; display: flex; gap: 12px; font-size: 0.75rem; letter-spacing: 0.06em; color: var(--text-2); }
+  .work { margin-top: 6px !important; font-size: 0.75rem; color: var(--muted); }
+  .picker { display: flex; gap: 6px; margin-top: 10px; }
+  .picker button { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; }
+  .picker button::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background 0.2s, transform 0.2s; }
+  .picker button:hover::before { background: var(--muted); }
+  .picker button[aria-pressed='true']::before { background: #f85149; transform: scale(1.35); }
+  .credit { margin-top: 14px; max-width: 36em; font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+  .readout.swap > :not(.picker) { animation: swap 0.45s var(--ease); }
+  @keyframes swap { from { opacity: 0; transform: translateY(4px); } }
 
   .stats {
     margin: clamp(48px, 7vw, 80px) 0 0; display: grid; grid-template-columns: repeat(4, 1fr);
@@ -121,9 +172,8 @@ const ok = (u: string) => /^https?:/.test(u) && !u.includes('TODO');
 
   @media (max-width: 900px) {
     .hero-grid { grid-template-columns: 1fr; }
-    .hero-visual { position: absolute; top: -40px; right: -30%; width: 110%; max-width: none; opacity: 0.4; pointer-events: none; z-index: -1; }
-    .coord { display: none; }
-    .hero { isolation: isolate; }
+    .hero-visual { justify-self: center; max-width: 420px; margin-top: 8px; }
+    .readout { position: relative; right: auto; top: auto; width: 100%; margin-top: -8%; }
   }
   @media (max-width: 640px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
@@ -134,3 +184,152 @@ const ok = (u: string) => /^https?:/.test(u) && !u.includes('TODO');
     .socials { width: 100%; justify-content: center; margin: 4px 0 0; }
   }
 </style>
+
+<script>
+  // Globo con imagen satelital real e iluminación solar del momento. Sin dependencias.
+  type Site = { lat: number; lng: number; hz: string; place: string; hazard: string; work: string };
+  type Tex = { w: number; h: number; d: Uint8ClampedArray };
+  const fig = document.querySelector<HTMLElement>('[data-globe]');
+  if (fig) init(fig);
+
+  function loadTex(url: string, w: number, h: number): Promise<Tex> {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const x = c.getContext('2d')!; x.drawImage(img, 0, 0, w, h);
+        res({ w, h, d: x.getImageData(0, 0, w, h).data });
+      };
+      img.onerror = rej;
+      img.src = url;
+    });
+  }
+
+  function init(fig: HTMLElement) {
+    const sites: Site[] = JSON.parse(fig.dataset.sites || '[]');
+    const globe = fig.querySelector<HTMLElement>('.globe')!;
+    const cv = globe.querySelector('canvas')!;
+    const mks = [...fig.querySelectorAll<HTMLElement>('[data-mk]')];
+    const readout = fig.querySelector<HTMLElement>('[data-readout]')!;
+    const picks = [...fig.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+    const D2R = Math.PI / 180;
+
+    // Resolución interna según el tamaño real del globo
+    const css = globe.getBoundingClientRect().width || 460;
+    const N = Math.max(260, Math.min(560, Math.round(css * Math.min(devicePixelRatio || 1, 1.4))));
+    cv.width = cv.height = N;
+    const ctx = cv.getContext('2d')!;
+    const out = ctx.createImageData(N, N);
+    const R = N / 2;
+    const idx: number[] = [], X: number[] = [], Y: number[] = [], Z: number[] = [];
+    for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
+      const x = (px + 0.5 - R) / R, y = (R - py - 0.5) / R, r2 = x * x + y * y;
+      if (r2 <= 1) { idx.push((py * N + px) * 4); X.push(x); Y.push(y); Z.push(Math.sqrt(1 - r2)); }
+    }
+
+    // Sol: declinación y longitud subsolar aproximadas para este instante
+    function sun() {
+      const now = new Date();
+      const start = Date.UTC(now.getUTCFullYear(), 0, 0);
+      const doy = (now.getTime() - start) / 864e5;
+      const dec = -23.44 * Math.cos((2 * Math.PI * (doy + 10)) / 365) * D2R;
+      const h = now.getUTCHours() + now.getUTCMinutes() / 60;
+      return { sinD: Math.sin(dec), cosD: Math.cos(dec), lamS: -(h - 12) * 15 * D2R };
+    }
+
+    let day: Tex | null = null, night: Tex | null = null;
+    let lon0 = sites[0].lng * D2R, lat0 = sites[0].lat * 0.6 * D2R;
+
+    function render() {
+      if (!day || !night) return;
+      const { sinD, cosD, lamS } = sun();
+      const s0 = Math.sin(lat0), c0 = Math.cos(lat0);
+      const o = out.data, dd = day.d, nd = night.d;
+      const dw = day.w, dh = day.h, nw = night.w, nh = night.h;
+      for (let k = 0; k < idx.length; k++) {
+        const x = X[k], y = Y[k], z = Z[k];
+        const phi = Math.asin(z * s0 + y * c0);
+        let lam = lon0 + Math.atan2(x, z * c0 - y * s0);
+        const u = (((lam / (2 * Math.PI) + 0.5) % 1) + 1) % 1;
+        const v = 0.5 - phi / Math.PI;
+        const di = ((Math.min(dh - 1, (v * dh) | 0) * dw) + ((u * dw) | 0)) * 4;
+        const ni = ((Math.min(nh - 1, (v * nh) | 0) * nw) + ((u * nw) | 0)) * 4;
+        const cosZ = Math.sin(phi) * sinD + Math.cos(phi) * cosD * Math.cos(lam - lamS);
+        let t = (cosZ + 0.1) / 0.2; t = t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+        const shade = 0.55 + 0.45 * z;
+        const p = idx[k];
+        o[p] = (dd[di] * t * shade + (nd[ni] * 1.7 + 6) * (1 - t));
+        o[p + 1] = (dd[di + 1] * t * shade + (nd[ni + 1] * 1.6 + 10) * (1 - t));
+        o[p + 2] = (dd[di + 2] * t * shade + (nd[ni + 2] * 1.4 + 26) * (1 - t));
+        o[p + 3] = 255;
+      }
+      ctx.putImageData(out, 0, 0);
+      placeMarkers();
+    }
+
+    let focus = 0;
+    function placeMarkers() {
+      const s0 = Math.sin(lat0), c0 = Math.cos(lat0);
+      sites.forEach((s, i) => {
+        const p = s.lat * D2R, l = s.lng * D2R - lon0;
+        const x = Math.cos(p) * Math.sin(l);
+        const y = c0 * Math.sin(p) - s0 * Math.cos(p) * Math.cos(l);
+        const z = s0 * Math.sin(p) + c0 * Math.cos(p) * Math.cos(l);
+        const m = mks[i];
+        m.style.transform = `translate(${((0.5 + x / 2) * globe.clientWidth).toFixed(1)}px, ${((0.5 - y / 2) * globe.clientHeight).toFixed(1)}px)`;
+        m.classList.toggle('on', z > 0.08);
+        m.classList.toggle('focus', i === focus && z > 0.08);
+      });
+    }
+
+    function show(i: number) {
+      focus = i;
+      const s = sites[i], b = picks[i];
+      fig.querySelector('[data-hz]')!.textContent = s.hazard;
+      fig.querySelector('[data-place]')!.textContent = s.place;
+      fig.querySelector('[data-work]')!.textContent = s.work;
+      fig.querySelector('[data-lat]')!.textContent = b.dataset.latT!;
+      fig.querySelector('[data-lng]')!.textContent = b.dataset.lngT!;
+      fig.querySelector('[data-hz-icon]')!.setAttribute('d', b.dataset.icon!);
+      picks.forEach((p, j) => p.setAttribute('aria-pressed', String(j === i)));
+      readout.classList.remove('swap'); void readout.offsetWidth; readout.classList.add('swap');
+    }
+
+    let anim = 0;
+    function goTo(i: number) {
+      cancelAnimationFrame(anim);
+      const s = sites[i];
+      const fromL = lon0, fromP = lat0;
+      let dL = s.lng * D2R - fromL; dL = Math.atan2(Math.sin(dL), Math.cos(dL));
+      const dP = s.lat * 0.6 * D2R - fromP;
+      show(i);
+      if (reduce) { lon0 = fromL + dL; lat0 = fromP + dP; render(); return; }
+      const dur = 1700, t0 = performance.now();
+      const step = (now: number) => {
+        let k = Math.min(1, (now - t0) / dur); k = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        lon0 = fromL + dL * k; lat0 = fromP + dP * k; render();
+        if (k < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    }
+
+    // Recorrido automático: se pausa fuera de pantalla, con la pestaña oculta o al elegir un lugar
+    let timer = 0, auto = !reduce, visible = true;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (auto && visible && !document.hidden) timer = window.setTimeout(() => { goTo((focus + 1) % sites.length); schedule(); }, 5600);
+    };
+    picks.forEach((b, i) => b.addEventListener('click', () => { auto = false; clearTimeout(timer); goTo(i); }));
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }).observe(fig);
+    document.addEventListener('visibilitychange', schedule);
+    window.addEventListener('resize', () => placeMarkers(), { passive: true });
+
+    const start = () => Promise.all([loadTex(`${base}globe/day.webp`, 2048, 1024), loadTex(`${base}globe/night.webp`, 1024, 512)])
+      .then(([d, n]) => { day = d; night = n; render(); globe.classList.add('ready'); schedule(); })
+      .catch(() => { /* sin imagen: queda el degradado oceánico de respaldo */ });
+    if ('requestIdleCallback' in window) (window as any).requestIdleCallback(start, { timeout: 1200 }); else setTimeout(start, 300);
+  }
+</script>
